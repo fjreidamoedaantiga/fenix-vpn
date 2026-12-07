@@ -62,7 +62,11 @@ button.s{background:#2a3560}button.d{background:#c0392b}
 .nav .brand{font-weight:700;color:#ffb347;margin-right:12px}.wrap{padding:16px;max-width:1100px;margin:auto}
 table{width:100%;border-collapse:collapse;background:#141b33;border-radius:10px;overflow:hidden}th,td{padding:8px;border-bottom:1px solid #2a3560;font-size:14px;text-align:left}
 .card{background:#141b33;border:1px solid #2a3560;border-radius:12px;padding:14px;margin:12px 0}.row{display:flex;gap:8px;flex-wrap:wrap}.row>*{flex:1;min-width:140px}
-.msg{padding:8px 12px;border-radius:8px;background:#1c3d2a;margin:8px 0}.err{background:#4a1d1d}small{color:#9fb0d8}`;
+.msg{padding:8px 12px;border-radius:8px;background:#1c3d2a;margin:8px 0}.err{background:#4a1d1d}small{color:#9fb0d8}
+html{-webkit-text-size-adjust:100%}img,video{max-width:100%;height:auto}.wrap,.card{max-width:100%}
+@media(max-width:760px){table{display:block;overflow-x:auto;white-space:nowrap;-webkit-overflow-scrolling:touch}.nav{padding:8px 10px;gap:4px;overflow-x:auto;flex-wrap:nowrap;white-space:nowrap}.nav a{padding:8px 10px;font-size:14px}.nav form{margin-left:auto}.wrap{padding:10px}.row>*{min-width:100%}th,td{padding:7px 6px;font-size:13px}.card{padding:12px}button,.btn{padding:11px 14px}input,select,textarea{font-size:16px}h3{font-size:17px}}
+@media(max-width:420px){.box{margin:5vh 12px;padding:24px 18px;max-width:none}.box h1{font-size:20px}}
+@media(min-width:1600px){body{font-size:18px}.wrap{max-width:1400px}th,td{font-size:16px}.box{max-width:460px}}`;
 const head=t=>`<!doctype html><html lang="pt-BR"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>${esc(t)}</title><style>${CSS()}</style></head><body>`;
 const CLOCK=`<div class="clock" id="ck"></div><script>function t(){var d=new Date();document.getElementById('ck').textContent=d.toLocaleDateString('pt-BR')+' '+d.toLocaleTimeString('pt-BR')}t();setInterval(t,1000)</script>`;
 function loginPage(err){return head(S().title)+`<div class="box">${S().logo?`<img class="logo" src="/f/${esc(S().logo)}" alt="">`:''}<h1>${esc(S().brand)}</h1>${CLOCK}${err?`<div class="msg err">${esc(err)}</div>`:''}<form method="post" action="/login"><input name="user" placeholder="Usuário" autocomplete="username" required><input name="pass" type="password" placeholder="Senha" autocomplete="current-password" required><button style="width:100%;margin-top:8px">Entrar</button></form></div></body></html>`}
