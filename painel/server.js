@@ -47,8 +47,13 @@ const json=(res,o,code=200)=>{res.writeHead(code,{'Content-Type':'application/js
 const redir=(res,to,h={})=>{res.writeHead(302,Object.assign({Location:to},h));res.end()};
 // ---------- tema/paginas ----------
 const S=()=>db.settings;
-const CSS=()=>`*{box-sizing:border-box}body{margin:0;font-family:system-ui,Arial,sans-serif;background:#0b1020 ${S().bg?`url(/f/${esc(S().bg)}) center/cover fixed`:''};color:#e8ecf5}a{color:#ffb347}
-.box{max-width:380px;margin:8vh auto;background:#141b33ee;border:1px solid #2a3560;border-radius:14px;padding:28px;text-align:center}
+const CSS=()=>`*{box-sizing:border-box}body{margin:0;font-family:system-ui,Arial,sans-serif;background:${S().bg?`#0b1020 url(/f/${esc(S().bg)}) center/cover fixed`:'radial-gradient(circle at 20% 15%,#3a2a6b 0,transparent 45%),radial-gradient(circle at 85% 85%,#7a3a0a 0,transparent 45%),#0b1020'};background-attachment:fixed;color:#e8ecf5}a{color:#ffb347}
+.box{max-width:380px;margin:10vh auto;position:relative;background:rgba(20,27,51,.45);-webkit-backdrop-filter:blur(14px);backdrop-filter:blur(14px);border:1px solid rgba(255,255,255,.14);border-radius:22px;padding:30px 26px;text-align:center;box-shadow:0 18px 40px -14px rgba(0,0,0,.6),0 0 22px rgba(255,122,0,.18)}
+.box::before{content:"";position:absolute;inset:0;border-radius:22px;padding:1px;background:linear-gradient(135deg,rgba(255,170,70,.9),rgba(255,255,255,.05) 40%,rgba(255,122,0,.6));-webkit-mask:linear-gradient(#000 0 0) content-box,linear-gradient(#000 0 0);-webkit-mask-composite:xor;mask-composite:exclude;pointer-events:none}
+.box input{background:rgba(8,12,30,.5);border:1px solid rgba(255,255,255,.14);border-radius:12px;padding:12px 14px}.box input:focus{outline:0;border-color:#ff9a3c;box-shadow:0 0 0 3px rgba(255,122,0,.22)}
+.box button{background:linear-gradient(180deg,#ff9a2e,#ff6a00);border-radius:12px;padding:12px 16px;box-shadow:0 6px 14px -4px rgba(255,106,0,.5)}
+.box .clock{display:inline-block;margin:6px 0 18px;padding:4px 12px;border-radius:999px;background:rgba(255,255,255,.08);border:1px solid rgba(255,255,255,.12);color:#cfd8f3;font-size:13px}
+.box img.logo{filter:drop-shadow(0 4px 8px rgba(0,0,0,.45))}
 .box img.logo{max-width:120px;max-height:90px;margin-bottom:8px}.box h1{margin:4px 0;font-size:22px;color:#ffb347}.clock{color:#9fb0d8;font-size:14px;margin-bottom:16px}
 input,select,textarea{width:100%;padding:10px;margin:5px 0;border-radius:8px;border:1px solid #2f3b6b;background:#0b1226;color:#fff}
 button,.btn{background:#ff7a00;border:0;color:#fff;padding:10px 16px;border-radius:8px;cursor:pointer;font-weight:600;text-decoration:none;display:inline-block}
@@ -178,3 +183,6 @@ function applyTheme(buf,name){const zlib=require('zlib');const dir=path.join(DAT
  for(const f of fs.readdirSync(dir)){const k=/^(logo|icon)\./i.test(f)?'logo':/^(bg|background|fundo)\./i.test(f)?'bg':null;if(k&&/\.(png|jpe?g|webp|gif)$/i.test(f)){const nn=rid(8)+path.extname(f).toLowerCase().replace('jpeg','jpg');fs.copyFileSync(path.join(dir,f),path.join(UP,nn));S()[k]=nn}}
  if(fs.existsSync(tj)){try{const t=JSON.parse(fs.readFileSync(tj,'utf8'));for(const k of['brand','whatsapp','telegram','msg_connect','msg_success','msg_fail'])if(typeof t[k]==='string')S()[k]=t[k].slice(0,200)}catch(x){}}
  S().theme=name.replace(/[^\w.\- ]/g,'').slice(0,40);log('admin','tema aplicado '+S().theme);save();return'Tema aplicado ('+n+' arquivos, '+sk+' ignorados)'}
+
+// ----- ponte WebSocket -> SSH local (Caddy encaminha pedidos com Upgrade para 127.0.0.1:8089) -----
+if(!DRY){const net=require('net');http.createServer((q,r)=>{r.writeHead(426,{'Content-Type':'text/plain'});r.end('Upgrade Required')}).on('upgrade',(q,sock)=>{const up=net.connect(22,'127.0.0.1');sock.on('error',()=>up.destroy());up.on('error',()=>sock.destroy());up.on('connect',()=>{sock.write('HTTP/1.1 101 Switching Protocols\r\nUpgrade: websocket\r\nConnection: Upgrade\r\n\r\n');sock.pipe(up);up.pipe(sock)})}).listen(8089,'127.0.0.1')}
