@@ -42,8 +42,51 @@ WantedBy=multi-user.target
 X
 systemctl daemon-reload; systemctl enable --now fenix-painel
 sleep 1; systemctl is-active fenix-painel
-# HTTPS pelo Caddy, se existir e houver DOMAIN
+# HTTPS + ponte WebSocket->SSH pelo Caddy, se existir e houver DOMAIN
 if [ -n "$DOMAIN" ] && command -v caddy >/dev/null && [ -f /etc/caddy/Caddyfile ]; then
-  grep -q "^$DOMAIN" /etc/caddy/Caddyfile || printf '\n%s {\n    encode gzip\n    reverse_proxy 127.0.0.1:8088\n}\n' "$DOMAIN" >> /etc/caddy/Caddyfile
-  caddy validate --config /etc/caddy/Caddyfile >/dev/null 2>&1 && systemctl reload caddy && echo "HTTPS: https://$DOMAIN"
+  if ! grep -q "^$DOMAIN" /etc/caddy/Caddyfile; then
+    cp /etc/caddy/Caddyfile /etc/caddy/Caddyfile.bak-fenix
+    cat >> /etc/caddy/Caddyfile <<X
+
+$DOMAIN {
+    @ws header_regexp Upgrade (?i)websocket
+    reverse_proxy @ws 127.0.0.1:8089
+    encode gzip
+    reverse_proxy 127.0.0.1:8088
+}
+
+http://$DOMAIN {
+    @ws header_regexp Upgrade (?i)websocket
+    handle @ws {
+        reverse_proxy 127.0.0.1:8089
+    }
+    handle {
+        redir https://$DOMAIN{uri} permanent
+    }
+}
+
+# portas alternativas (redes que bloqueiam 80/443): TLS 8443 e 2053, sem TLS 8080 e 2052
+$DOMAIN:8443, $DOMAIN:2053 {
+    @ws header_regexp Upgrade (?i)websocket
+    handle @ws {
+        reverse_proxy 127.0.0.1:8089
+    }
+    handle {
+        respond "ok" 200
+    }
+}
+
+http://$DOMAIN:8080, http://$DOMAIN:2052 {
+    @ws header_regexp Upgrade (?i)websocket
+    handle @ws {
+        reverse_proxy 127.0.0.1:8089
+    }
+    handle {
+        respond "ok" 200
+    }
+}
+X
+  fi
+  command -v ufw >/dev/null && for p in 80 443 8443 2053 8080 2052; do ufw allow $p/tcp >/dev/null 2>&1 || true; done
+  caddy validate --config /etc/caddy/Caddyfile >/dev/null 2>&1 && systemctl reload caddy && echo "HTTPS: https://$DOMAIN" || echo "Caddyfile invalido: confira /etc/caddy/Caddyfile (backup .bak-fenix)"
 else echo "Sem Caddy/DOMAIN: painel em http://127.0.0.1:8088 (coloque um proxy HTTPS na frente)"; fi
